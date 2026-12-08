@@ -16,7 +16,7 @@ button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--te
 button:hover,.tab.active{border-color:var(--accent);background:#4a2d68}
 main{padding:24px 0 50px}.hero{padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#392253,#211632);margin-bottom:20px}
 h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.notice{border:1px solid #80603b;background:#382817;color:#ffe0b0;padding:12px;border-radius:12px;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.card,.pet,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#petList{grid-template-columns:repeat(6,minmax(0,1fr))}.card,.pet,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
 .stat{font-size:25px;font-weight:850}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
 input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#160f22;color:var(--text);font:inherit}
 .toolbar input{flex:2;min-width:180px}.toolbar select{flex:1;min-width:145px}
@@ -25,7 +25,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sidebox{background:#180f24;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:110px}
 ul{padding-left:20px}.small{font-size:12px;color:var(--muted)}.pill{font-size:11px;border:1px solid var(--line);padding:3px 7px;border-radius:20px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:20px 14px;color:var(--muted);text-align:center;font-size:12px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pet{padding:7px;min-height:125px}.pet img,.pet .emoji{height:66px}}@media(max-width:600px){header{position:static}.side{grid-template-columns:1fr}.logo{font-size:27px}.hero{padding:18px}#petList{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pet{min-height:135px}.pet img,.pet .emoji{height:90px}.pet h3{font-size:13px}}
+@media(max-width:900px){#petList{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pet{padding:7px;min-height:125px}.pet img,.pet .emoji{height:66px}}@media(max-width:600px){header{position:static}.side{grid-template-columns:1fr}.logo{font-size:27px}.hero{padding:18px}#petList{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pet{min-height:135px}.pet img,.pet .emoji{height:90px}.pet h3{font-size:13px}}
 </style>
 </head>
 <body>
@@ -82,7 +82,8 @@ function renderChanges(){let items=PETS.filter(p=>p.value!=null&&p.previousValue
 function renderHistory(){$("historyList").innerHTML=PETS.map(p=>`<div class="card"><b>${escapeHTML(p.name)}</b><p class="muted">Previous: ${fmt(p.previousValue)}</p><p>Current: <b>${fmt(p.value)}</b></p></div>`).join("")}
 function renderVotes(){let votes=JSON.parse(localStorage.getItem("bgrVotes")||"[]");$("voteList").innerHTML=votes.length?votes.slice().reverse().map(v=>`<div class="card"><b>${escapeHTML(v.pet)}</b><p>Suggested value: ${fmt(v.value)}</p><span class="small">${new Date(v.date).toLocaleString()}</span></div>`).join(""):"<p class='muted'>No suggestions on this device yet.</p>"}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+b.dataset.page).classList.remove("hidden")}));
-["search","rarity","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderPets));\n$("petList").addEventListener("click",e=>{const card=e.target.closest("[data-profile]");if(card)showProfile(Number(card.dataset.profile))});
+["search","rarity","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderPets));
+$("petList").addEventListener("click",e=>{const card=e.target.closest("[data-profile]");if(card)showProfile(Number(card.dataset.profile))});
 $("addOffer").onclick=()=>{offer.push(Number($("offerPet").value));renderTrade()};$("addTheir").onclick=()=>{their.push(Number($("theirPet").value));renderTrade()};
 document.addEventListener("click",e=>{if(e.target.dataset.remove!==undefined){let list=e.target.dataset.side==="offerList"?offer:their;list.splice(Number(e.target.dataset.remove),1);renderTrade()}});
 $("submitVote").onclick=()=>{let value=Number($("suggestedValue").value),pet=PETS[Number($("votePet").value)];if(!pet||!Number.isFinite(value)||value<0){$("voteMessage").textContent="Choose a pet and enter a valid value.";return}let votes=JSON.parse(localStorage.getItem("bgrVotes")||"[]");votes.push({pet:pet.name,value,date:new Date().toISOString()});localStorage.setItem("bgrVotes",JSON.stringify(votes));$("voteMessage").textContent="Suggestion saved on this device."; $("suggestedValue").value="";renderVotes()};
